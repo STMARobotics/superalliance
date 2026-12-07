@@ -58,7 +58,6 @@ new FrontendStack(app, prodConfig.frontendStackName, {
 
 new RedirectStack(app, prodConfig.redirectStackName, {
   env: { account: prodConfig.account, region: prodConfig.region },
-  appEnabled,
   domainName: prodConfig.legacyDomainName,
   hostedZoneId: prodConfig.legacyHostedZoneId,
   hostedZoneName: prodConfig.legacyHostedZoneName,

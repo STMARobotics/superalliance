@@ -243,7 +243,6 @@ test("the SuperAlliance frontend and API proxy allow only US viewers", () => {
 test("the legacy hostname redirects through CloudFront to the configured app domain", () => {
   const app = new cdk.App();
   const stack = new RedirectStack(app, "RedirectStack", {
-    appEnabled: false,
     domainName: "superalliance.stmarobotics.org",
     hostedZoneId: "Z058994029BBN6GALXU2Q",
     hostedZoneName: "stmarobotics.org",
