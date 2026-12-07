@@ -30,6 +30,7 @@ on:
 permissions:
   contents: read
   id-token: write
+  actions: write
 
 env:
   AWS_REGION: us-east-2
@@ -108,9 +109,16 @@ jobs:
           role-to-assume: arn:aws:iam::738044534240:role/superalliance-api-github-actions-role
           aws-region: ${{ env.AWS_REGION }}
 
+      - name: Save app state
+        if: github.event_name == 'workflow_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          APP_ENABLED: ${{ inputs.appEnabled && 'true' || 'false' }}
+        run: gh variable set APP_ENABLED --body "$APP_ENABLED"
+
       - name: Deploy Superalliance stacks
         env:
-          APP_ENABLED: ${{ github.event_name == 'workflow_dispatch' && inputs.appEnabled || 'true' }}
+          APP_ENABLED: ${{ github.event_name == 'workflow_dispatch' && (inputs.appEnabled && 'true' || 'false') || (vars.APP_ENABLED == 'false' && 'false' || 'true') }}
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_PUBLISHABLE_KEY }}
           CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}

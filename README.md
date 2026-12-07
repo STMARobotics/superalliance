@@ -135,3 +135,7 @@ npx cdk deploy --all -c appEnabled=true --require-approval never
 
 The legacy redirect stack remains deployed when `appEnabled=false`; the redirect
 uses the same existing CloudFront distribution and Route 53 alias.
+
+The deployment workflow stores the selected state in the repository Actions
+variable `APP_ENABLED`. Pushes to `main` preserve that state rather than
+automatically re-enabling the app.
