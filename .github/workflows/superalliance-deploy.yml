@@ -118,8 +118,8 @@ jobs:
       - name: Shut down app
         if: steps.app-state.outputs.app_enabled == 'false'
         run: |
-          npx cdk deploy superalliance-backend --require-approval never -c appEnabled=false
           npx cdk deploy superalliance-frontend --require-approval never -c appEnabled=false
+          npx cdk deploy superalliance-backend --require-approval never -c appEnabled=false
           npx cdk deploy superalliance-images --require-approval never -c appEnabled=false
         working-directory: cdk
 
