@@ -49,11 +49,11 @@ jobs:
       - name: Test API
         run: npm run test -w api
 
-      - name: Test CDK
-        run: npm run cdk:test
-
       - name: Build frontend
         run: npm run build -w app
+        
+      - name: Test CDK
+        run: npm run cdk:test
 
       - name: Type-check CDK
         run: npm run cdk:build
