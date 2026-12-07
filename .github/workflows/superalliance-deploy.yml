@@ -20,6 +20,12 @@ on:
       - "package-lock.json"
       - ".github/workflows/superalliance-deploy.yml"
   workflow_dispatch:
+    inputs:
+      appEnabled:
+        description: "Keep the app available"
+        required: true
+        default: true
+        type: boolean
 
 permissions:
   contents: read
@@ -104,12 +110,13 @@ jobs:
 
       - name: Deploy Superalliance stacks
         env:
+          APP_ENABLED: ${{ github.event_name == 'workflow_dispatch' && inputs.appEnabled || 'true' }}
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_PUBLISHABLE_KEY }}
           CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
           TBA_KEY: ${{ secrets.TBA_KEY }}
         run: |
-          npx cdk deploy --all --require-approval never \
+          npx cdk deploy --all --require-approval never -c appEnabled=$APP_ENABLED \
             --parameters "superalliance-backend:MongoDbUri=$MONGODB_URI" \
             --parameters "superalliance-backend:ClerkPublishableKey=$CLERK_PUBLISHABLE_KEY" \
             --parameters "superalliance-backend:ClerkSecretKey=$CLERK_SECRET_KEY" \

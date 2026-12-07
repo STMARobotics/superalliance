@@ -118,3 +118,20 @@ npm run cdk:test
 npm run cdk:synth
 npm run cdk:diff
 ```
+
+Temporarily disable public app and API resources while retaining the
+`superalliance-robot-images` S3 bucket. The API access and Lambda log groups
+remain in CloudWatch with their existing 7-day/30-day retention settings:
+
+```bash
+npx cdk deploy --all -c appEnabled=false --require-approval never
+```
+
+Re-enable the app later with:
+
+```bash
+npx cdk deploy --all -c appEnabled=true --require-approval never
+```
+
+The legacy redirect stack remains deployed when `appEnabled=false`; the redirect
+uses the same existing CloudFront distribution and Route 53 alias.
