@@ -3,16 +3,17 @@ import * as acm from "aws-cdk-lib/aws-certificatemanager";
 import { Template } from "aws-cdk-lib/assertions";
 import { BackendStack } from "../lib/backend-stack";
 import { CertificateStack } from "../lib/certificate-stack";
+import { FrontendStack } from "../lib/frontend-stack";
 import { ImageStack } from "../lib/image-stack";
 import { RedirectStack } from "../lib/redirect-stack";
 
 const testExecutionRoleArn =
   "arn:aws:iam::123456789012:role/superalliance-api-execution-role";
 
-const testCertificate = (scope: cdk.App) =>
+const testCertificate = (scope: cdk.App, id = "TestCertificate") =>
   acm.Certificate.fromCertificateArn(
     scope,
-    "TestCertificate",
+    id,
     "arn:aws:acm:us-east-1:123456789012:certificate/test"
   );
 
@@ -63,7 +64,7 @@ test("the API is an HTTP API using the Express-compatible payload format", () =>
     robotImageBucketName: "test-robot-images",
     robotImageExpirationDays: 450,
     hostedZoneId: "Z123456789",
-    certificate: testCertificate(app),
+    certificate: testCertificate(app, "ImageTestCertificate"),
     allowedOrigins: ["https://superalliance.example.org"]
   });
   const stack = new BackendStack(app, "BackendStack", {
@@ -85,6 +86,19 @@ test("the API is an HTTP API using the Express-compatible payload format", () =>
     "ANY /api",
     "ANY /api/{proxy+}"
   ]);
+  template.hasResourceProperties("AWS::Logs::LogGroup", {
+    LogGroupName: "/aws/apigateway/superalliance-api",
+    RetentionInDays: 7
+  });
+  const stage = Object.values(
+    template.findResources("AWS::ApiGatewayV2::Stage")
+  )[0];
+  expect(stage.Properties.AccessLogSettings.DestinationArn).toEqual({
+    "Fn::GetAtt": [expect.any(String), "Arn"]
+  });
+  expect(stage.Properties.AccessLogSettings.Format).toContain(
+    '"requestId":"$context.requestId"'
+  );
   expect(template.findResources("AWS::ApiGateway::RestApi")).toEqual({});
 
   template.hasResourceProperties("AWS::ApiGatewayV2::Integration", {
@@ -152,6 +166,44 @@ test("the API has isolated runtime configuration and required AWS integrations",
   ]) {
     template.hasParameter(parameter, { NoEcho: true });
   }
+});
+
+test("the SuperAlliance frontend and API proxy allow only US viewers", () => {
+  const app = new cdk.App();
+  const imageStack = new ImageStack(app, "ImageStack", {
+    domainName: "example.org",
+    imageSubdomain: "images.example.org",
+    robotImageBucketName: "test-robot-images",
+    robotImageExpirationDays: 450,
+    hostedZoneId: "Z123456789",
+    certificate: testCertificate(app),
+    allowedOrigins: ["https://superalliance.example.org"]
+  });
+  const backendStack = new BackendStack(app, "BackendStack", {
+    imageSubdomain: "images.example.org",
+    imageBucket: imageStack.imageBucket,
+    apiExecutionRoleArn: testExecutionRoleArn
+  });
+  const stack = new FrontendStack(app, "FrontendStack", {
+    domainName: "example.org",
+    subdomain: "superalliance.example.org",
+    hostedZoneId: "Z123456789",
+    httpApi: backendStack.httpApi,
+    certificate: testCertificate(app, "FrontendTestCertificate")
+  });
+  const template = Template.fromStack(stack);
+
+  template.hasResourceProperties("AWS::CloudFront::Distribution", {
+    DistributionConfig: {
+      Aliases: ["superalliance.example.org"],
+      Restrictions: {
+        GeoRestriction: {
+          Locations: ["US"],
+          RestrictionType: "whitelist"
+        }
+      }
+    }
+  });
 });
 
 test("the legacy hostname redirects through CloudFront to the configured app domain", () => {

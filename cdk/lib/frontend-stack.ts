@@ -54,6 +54,7 @@ function handler(event) {
     const distribution = new cloudfront.Distribution(this, "SiteDistribution", {
       domainNames: [props.subdomain],
       certificate: props.certificate,
+      geoRestriction: cloudfront.GeoRestriction.allowlist("US"),
       defaultRootObject: "index.html",
       defaultBehavior: {
         origin: origins.S3BucketOrigin.withOriginAccessControl(siteBucket),

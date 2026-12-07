@@ -95,6 +95,27 @@ export class BackendStack extends cdk.Stack {
       createDefaultStage: true
     });
 
+    const apiAccessLogGroup = new logs.LogGroup(this, "ApiAccessLogGroup", {
+      logGroupName: "/aws/apigateway/superalliance-api",
+      retention: logs.RetentionDays.ONE_WEEK,
+      removalPolicy: cdk.RemovalPolicy.DESTROY
+    });
+    const defaultStage = this.httpApi.defaultStage?.node.defaultChild as apigwv2.CfnStage;
+    defaultStage.accessLogSettings = {
+      destinationArn: apiAccessLogGroup.logGroupArn,
+      format: JSON.stringify({
+        requestId: "$context.requestId",
+        ip: "$context.identity.sourceIp",
+        requestTime: "$context.requestTime",
+        httpMethod: "$context.httpMethod",
+        routeKey: "$context.routeKey",
+        status: "$context.status",
+        protocol: "$context.protocol",
+        responseLength: "$context.responseLength",
+        integrationLatency: "$context.integrationLatency"
+      })
+    };
+
     const integration = new integrations.HttpLambdaIntegration(
       "ExpressApiIntegration",
       apiFunction,
