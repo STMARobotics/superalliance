@@ -132,9 +132,23 @@ jobs:
             --query "Parameter.Value" \
             --output text \
             --region "$AWS_REGION" 2>/dev/null || echo "true")
-          npx cdk deploy --all --require-approval never -c appEnabled="$APP_ENABLED" \
-            --parameters "superalliance-backend:MongoDbUri=$MONGODB_URI" \
-            --parameters "superalliance-backend:ClerkPublishableKey=$CLERK_PUBLISHABLE_KEY" \
-            --parameters "superalliance-backend:ClerkSecretKey=$CLERK_SECRET_KEY" \
-            --parameters "superalliance-backend:TbaKey=$TBA_KEY"
+          if [ "$APP_ENABLED" = "false" ]; then
+            npx cdk deploy superalliance-backend --require-approval never -c appEnabled=false \
+              --parameters "superalliance-backend:MongoDbUri=$MONGODB_URI" \
+              --parameters "superalliance-backend:ClerkPublishableKey=$CLERK_PUBLISHABLE_KEY" \
+              --parameters "superalliance-backend:ClerkSecretKey=$CLERK_SECRET_KEY" \
+              --parameters "superalliance-backend:TbaKey=$TBA_KEY"
+            npx cdk deploy superalliance-frontend --require-approval never -c appEnabled=false
+            npx cdk deploy superalliance-images --require-approval never -c appEnabled=false
+          else
+            npx cdk deploy superalliance-certificate --require-approval never -c appEnabled=true
+            npx cdk deploy superalliance-images --require-approval never -c appEnabled=true
+            npx cdk deploy superalliance-backend --require-approval never -c appEnabled=true \
+              --parameters "superalliance-backend:MongoDbUri=$MONGODB_URI" \
+              --parameters "superalliance-backend:ClerkPublishableKey=$CLERK_PUBLISHABLE_KEY" \
+              --parameters "superalliance-backend:ClerkSecretKey=$CLERK_SECRET_KEY" \
+              --parameters "superalliance-backend:TbaKey=$TBA_KEY"
+            npx cdk deploy superalliance-frontend --require-approval never -c appEnabled=true
+            npx cdk deploy superalliance-redirect --require-approval never -c appEnabled=true
+          fi
         working-directory: cdk
