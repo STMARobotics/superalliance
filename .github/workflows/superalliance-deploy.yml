@@ -30,7 +30,6 @@ on:
 permissions:
   contents: read
   id-token: write
-  actions: write
 
 env:
   AWS_REGION: us-east-2
@@ -112,19 +111,28 @@ jobs:
       - name: Save app state
         if: github.event_name == 'workflow_dispatch'
         env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           APP_ENABLED: ${{ inputs.appEnabled && 'true' || 'false' }}
-        run: gh variable set APP_ENABLED --body "$APP_ENABLED"
+        run: |
+          aws ssm put-parameter \
+            --name "/superalliance/app-enabled" \
+            --type String \
+            --value "$APP_ENABLED" \
+            --overwrite \
+            --region "$AWS_REGION"
 
       - name: Deploy Superalliance stacks
         env:
-          APP_ENABLED: ${{ github.event_name == 'workflow_dispatch' && (inputs.appEnabled && 'true' || 'false') || (vars.APP_ENABLED == 'false' && 'false' || 'true') }}
           MONGODB_URI: ${{ secrets.MONGODB_URI }}
           CLERK_PUBLISHABLE_KEY: ${{ secrets.CLERK_PUBLISHABLE_KEY }}
           CLERK_SECRET_KEY: ${{ secrets.CLERK_SECRET_KEY }}
           TBA_KEY: ${{ secrets.TBA_KEY }}
         run: |
-          npx cdk deploy --all --require-approval never -c appEnabled=$APP_ENABLED \
+          APP_ENABLED=$(aws ssm get-parameter \
+            --name "/superalliance/app-enabled" \
+            --query "Parameter.Value" \
+            --output text \
+            --region "$AWS_REGION" 2>/dev/null || echo "true")
+          npx cdk deploy --all --require-approval never -c appEnabled="$APP_ENABLED" \
             --parameters "superalliance-backend:MongoDbUri=$MONGODB_URI" \
             --parameters "superalliance-backend:ClerkPublishableKey=$CLERK_PUBLISHABLE_KEY" \
             --parameters "superalliance-backend:ClerkSecretKey=$CLERK_SECRET_KEY" \
