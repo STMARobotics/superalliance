@@ -8,6 +8,7 @@ import * as s3 from "aws-cdk-lib/aws-s3";
 import { Construct } from "constructs";
 
 interface ImageStackProps extends cdk.StackProps {
+  appEnabled?: boolean;
   domainName: string;
   imageSubdomain: string;
   robotImageBucketName: string;
@@ -46,6 +47,13 @@ export class ImageStack extends cdk.Stack {
         }
       ]
     });
+
+    if (props.appEnabled === false) {
+      new cdk.CfnOutput(this, "RobotImageBucketName", {
+        value: this.imageBucket.bucketName
+      });
+      return;
+    }
 
     const distribution = new cloudfront.Distribution(this, "ImageDistribution", {
       domainNames: [props.imageSubdomain],

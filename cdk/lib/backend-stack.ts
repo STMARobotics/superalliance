@@ -10,16 +10,30 @@ import { Construct } from "constructs";
 import * as path from "path";
 
 interface BackendStackProps extends cdk.StackProps {
+  appEnabled?: boolean;
   imageSubdomain: string;
   imageBucket: s3.IBucket;
   apiExecutionRoleArn: string;
 }
 
 export class BackendStack extends cdk.Stack {
-  public readonly httpApi: apigwv2.HttpApi;
+  public readonly httpApi?: apigwv2.HttpApi;
 
   constructor(scope: Construct, id: string, props: BackendStackProps) {
     super(scope, id, props);
+
+    const apiLogGroup = new logs.LogGroup(this, "ApiLogGroup", {
+      retention: logs.RetentionDays.ONE_MONTH,
+      removalPolicy: cdk.RemovalPolicy.RETAIN
+    });
+    const apiAccessLogGroup = new logs.LogGroup(this, "ApiAccessLogGroup", {
+      retention: logs.RetentionDays.ONE_WEEK,
+      removalPolicy: cdk.RemovalPolicy.RETAIN
+    });
+
+    if (props.appEnabled === false) {
+      return;
+    }
 
     const mongoDbUri = this.addSecretParameter("MongoDbUri", "MongoDB connection URI");
     const clerkPublishableKey = this.addSecretParameter(
@@ -31,11 +45,6 @@ export class BackendStack extends cdk.Stack {
       "Clerk production secret key"
     );
     const tbaKey = this.addSecretParameter("TbaKey", "The Blue Alliance API key");
-    const apiLogGroup = new logs.LogGroup(this, "ApiLogGroup", {
-      logGroupName: "/aws/lambda/superalliance-api",
-      retention: logs.RetentionDays.ONE_MONTH,
-      removalPolicy: cdk.RemovalPolicy.DESTROY
-    });
     const executionRoleArn = cdk.Arn.split(
       props.apiExecutionRoleArn,
       cdk.ArnFormat.SLASH_RESOURCE_NAME
@@ -95,11 +104,6 @@ export class BackendStack extends cdk.Stack {
       createDefaultStage: true
     });
 
-    const apiAccessLogGroup = new logs.LogGroup(this, "ApiAccessLogGroup", {
-      logGroupName: "/aws/apigateway/superalliance-api",
-      retention: logs.RetentionDays.ONE_WEEK,
-      removalPolicy: cdk.RemovalPolicy.DESTROY
-    });
     const defaultStage = this.httpApi.defaultStage?.node.defaultChild as apigwv2.CfnStage;
     defaultStage.accessLogSettings = {
       destinationArn: apiAccessLogGroup.logGroupArn,

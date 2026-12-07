@@ -48,11 +48,46 @@ test("the superalliance certificate uses the configured Route 53 hosted zone ID"
       }
     ]
   });
+
   template.hasResourceProperties("AWS::CertificateManager::Certificate", {
     SubjectAlternativeNames: [
       "superalliance-images.7028robotics.com",
       "superalliance.stmarobotics.org"
     ]
+  });
+});
+
+test("appEnabled=false removes the API but retains its log groups", () => {
+  const app = new cdk.App();
+  const imageStack = new ImageStack(app, "ImageStack", {
+    domainName: "example.org",
+    imageSubdomain: "images.example.org",
+    robotImageBucketName: "test-robot-images",
+    robotImageExpirationDays: 450,
+    hostedZoneId: "Z123456789",
+    certificate: testCertificate(app, "ImageTestCertificate"),
+    allowedOrigins: ["https://superalliance.example.org"]
+  });
+  const stack = new BackendStack(app, "BackendStack", {
+    appEnabled: false,
+    imageSubdomain: "images.example.org",
+    imageBucket: imageStack.imageBucket,
+    apiExecutionRoleArn: testExecutionRoleArn
+  });
+  const template = Template.fromStack(stack);
+
+  template.resourceCountIs("AWS::ApiGatewayV2::Api", 0);
+  template.resourceCountIs("AWS::Lambda::Function", 0);
+  template.resourceCountIs("AWS::Logs::LogGroup", 2);
+  const logGroups = Object.values(template.findResources("AWS::Logs::LogGroup"));
+  for (const logGroup of logGroups) {
+    expect(logGroup.DeletionPolicy).toBe("Retain");
+  }
+  template.hasResourceProperties("AWS::Logs::LogGroup", {
+    RetentionInDays: 7
+  });
+  template.hasResourceProperties("AWS::Logs::LogGroup", {
+    RetentionInDays: 30
   });
 });
 
@@ -87,7 +122,6 @@ test("the API is an HTTP API using the Express-compatible payload format", () =>
     "ANY /api/{proxy+}"
   ]);
   template.hasResourceProperties("AWS::Logs::LogGroup", {
-    LogGroupName: "/aws/apigateway/superalliance-api",
     RetentionInDays: 7
   });
   const stage = Object.values(
@@ -209,6 +243,7 @@ test("the SuperAlliance frontend and API proxy allow only US viewers", () => {
 test("the legacy hostname redirects through CloudFront to the configured app domain", () => {
   const app = new cdk.App();
   const stack = new RedirectStack(app, "RedirectStack", {
+    appEnabled: false,
     domainName: "superalliance.stmarobotics.org",
     hostedZoneId: "Z058994029BBN6GALXU2Q",
     hostedZoneName: "stmarobotics.org",

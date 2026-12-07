@@ -7,7 +7,7 @@
     "test": "jest",
     "cdk": "cdk",
     "synth": "cdk synth",
-    "diff": "cdk diff --all",
+    "diff": "cdk diff",
     "deploy": "cdk deploy --all"
   },
   "devDependencies": {

@@ -9,6 +9,7 @@ import { Construct } from "constructs";
 
 // Stack to redirect from superalliance.stmarobotics.org to superalliance.7028robotics.com
 interface RedirectStackProps extends cdk.StackProps {
+  appEnabled?: boolean;
   domainName: string;
   hostedZoneId: string;
   hostedZoneName: string;

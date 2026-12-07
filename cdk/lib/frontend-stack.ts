@@ -11,16 +11,21 @@ import { Construct } from "constructs";
 import * as path from "path";
 
 interface FrontendStackProps extends cdk.StackProps {
+  appEnabled?: boolean;
   domainName: string;
   subdomain: string;
   hostedZoneId: string;
-  httpApi: apigwv2.IHttpApi;
+  httpApi?: apigwv2.IHttpApi;
   certificate: acm.ICertificate;
 }
 
 export class FrontendStack extends cdk.Stack {
   constructor(scope: Construct, id: string, props: FrontendStackProps) {
     super(scope, id, props);
+
+    if (props.appEnabled === false || !props.httpApi || !props.certificate) {
+      return;
+    }
 
     const hostedZone = route53.HostedZone.fromHostedZoneAttributes(this, "HostedZone", {
       hostedZoneId: props.hostedZoneId,

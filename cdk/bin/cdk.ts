@@ -9,6 +9,7 @@ import { RedirectStack } from "../lib/redirect-stack";
 
 const app = new cdk.App();
 cdk.Tags.of(app).add("AppName", "SuperAlliance");
+const appEnabled = app.node.tryGetContext("appEnabled") !== "false";
 
 const certStack = new CertificateStack(app, prodConfig.certificateStackName, {
   env: { account: prodConfig.account, region: "us-east-1" },
@@ -23,6 +24,7 @@ const certStack = new CertificateStack(app, prodConfig.certificateStackName, {
 
 const imageStack = new ImageStack(app, prodConfig.imageStackName, {
   env: { account: prodConfig.account, region: prodConfig.region },
+  appEnabled,
   domainName: prodConfig.domainName,
   imageSubdomain: prodConfig.imageSubdomain,
   robotImageBucketName: prodConfig.robotImageBucketName,
@@ -38,6 +40,7 @@ const imageStack = new ImageStack(app, prodConfig.imageStackName, {
 
 const backendStack = new BackendStack(app, prodConfig.backendStackName, {
   env: { account: prodConfig.account, region: prodConfig.region },
+  appEnabled,
   imageSubdomain: prodConfig.imageSubdomain,
   imageBucket: imageStack.imageBucket,
   apiExecutionRoleArn: prodConfig.apiExecutionRoleArn
@@ -45,6 +48,7 @@ const backendStack = new BackendStack(app, prodConfig.backendStackName, {
 
 new FrontendStack(app, prodConfig.frontendStackName, {
   env: { account: prodConfig.account, region: prodConfig.region },
+  appEnabled,
   domainName: prodConfig.domainName,
   subdomain: prodConfig.subdomain,
   hostedZoneId: prodConfig.hostedZoneId,
@@ -54,6 +58,7 @@ new FrontendStack(app, prodConfig.frontendStackName, {
 
 new RedirectStack(app, prodConfig.redirectStackName, {
   env: { account: prodConfig.account, region: prodConfig.region },
+  appEnabled,
   domainName: prodConfig.legacyDomainName,
   hostedZoneId: prodConfig.legacyHostedZoneId,
   hostedZoneName: prodConfig.legacyHostedZoneName,
