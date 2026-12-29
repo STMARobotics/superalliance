@@ -49,7 +49,9 @@ test.describe("signed in as a Scout who is not an admin", () => {
     await page.goto("/");
 
     await expect(page.getByRole("link", { name: "Stand Form", exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: "Admin" })).toBeHidden();
+    for (const name of ["Data", "AI Scouting", "Analysis", "Admin"]) {
+      await expect(page.getByRole("link", { name })).toBeHidden();
+    }
   });
 });
 

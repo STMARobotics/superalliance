@@ -1,6 +1,6 @@
 import { admin, expect, test } from "./fixtures";
 
-test("a Scout's form opens on the current event", async ({ page }) => {
+test("a Stand Form opens on the current event", async ({ page }) => {
   await page.goto("/new/stand");
 
   await expect(page.getByRole("combobox", { name: "Select Event" })).toHaveValue(

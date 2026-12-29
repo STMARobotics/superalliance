@@ -34,6 +34,9 @@ export class FakeApi {
   /** Stand Forms the API already holds. */
   standForms: Json[] = [];
 
+  /** Bodies of every Stand Form the app tried to send, accepted or not. */
+  attemptedStandForms: Json[] = [];
+
   /** Bodies of the Stand Forms the API has accepted from the app. */
   submittedStandForms: Json[] = [];
 
@@ -83,11 +86,13 @@ export class FakeApi {
       return route.fulfill({ json: [] });
     }
     if (matches(/^POST form\/stand\/submit$/)) {
+      const form = request.postDataJSON();
+      this.attemptedStandForms.push(form);
       if (this.standFormSubmission === "no-connection") return route.abort();
       if (this.standFormSubmission === "server-error") {
         return route.fulfill({ status: 500, json: { error: "Broken" } });
       }
-      this.submittedStandForms.push(request.postDataJSON());
+      this.submittedStandForms.push(form);
       return route.fulfill({ body: "Submitted Form!" });
     }
     return route.fulfill({ status: 404, json: { error: "Not found" } });

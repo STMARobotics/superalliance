@@ -13,10 +13,14 @@ async function openStandForm(page: Page): Promise<Locator> {
   return page.locator("form");
 }
 
-async function chooseTeamFromMatch(page: Page) {
+async function openTeamsInMatch(page: Page) {
   await page.getByRole("textbox", { name: "Match Number" }).fill("12");
   await page.getByRole("button", { name: "Get Teams" }).click();
   await page.getByRole("combobox", { name: "Select Team" }).click();
+}
+
+async function chooseTeamFromMatch(page: Page) {
+  await openTeamsInMatch(page);
   await page.getByRole("option", { name: "Red 2 - 2052" }).click();
 }
 
@@ -34,9 +38,7 @@ test("a Scout chooses a team from the match and submits a Stand Form", async ({
   api,
 }) => {
   await openStandForm(page);
-  await page.getByRole("textbox", { name: "Match Number" }).fill("12");
-  await page.getByRole("button", { name: "Get Teams" }).click();
-  await page.getByRole("combobox", { name: "Select Team" }).click();
+  await openTeamsInMatch(page);
 
   await expect(page.getByRole("option")).toHaveText([
     "Red 1 - 7028",
@@ -47,6 +49,9 @@ test("a Scout chooses a team from the match and submits a Stand Form", async ({
     "Blue 3 - 4607",
   ]);
   await page.getByRole("option", { name: "Red 2 - 2052" }).click();
+  await page.getByRole("textbox", { name: "Overall strategy" }).fill("Shoots");
+  await page.getByRole("textbox", { name: "Extra comments" }).fill("Fast");
+  await page.getByRole("checkbox", { name: "Did the team win?" }).check();
   await submit(page);
 
   await expect(
@@ -59,6 +64,9 @@ test("a Scout chooses a team from the match and submits a Stand Form", async ({
     event: "mndu",
     matchNumber: 12,
     teamNumber: "2052",
+    strategy: "Shoots",
+    comments: "Fast",
+    win: true,
   });
 });
 
@@ -122,10 +130,8 @@ for (const failure of ["server-error", "no-connection"] as const) {
 
     await expect(page).toHaveURL("/");
     expect(api.submittedStandForms).toHaveLength(1);
-    expect(api.submittedStandForms[0]).toMatchObject({
-      matchNumber: 12,
-      teamNumber: "2052",
-    });
+    expect(api.attemptedStandForms).toHaveLength(2);
+    expect(api.submittedStandForms[0]).toEqual(api.attemptedStandForms[0]);
   });
 }
 
@@ -149,20 +155,27 @@ async function fillEveryField(page: Page, form: Locator) {
   }
 
   const choices: string[] = [];
+  let multiSelects = 0;
   for (const select of await form.getByRole("combobox").all()) {
     if (await select.isDisabled()) continue;
     if (await select.inputValue()) continue;
     await select.click();
-    const option = page.getByRole("option").first();
-    choices.push(await option.innerText());
-    await option.click();
+    const options = page.getByRole("option");
+    choices.push(await options.nth(0).innerText());
+    await options.nth(0).click();
+    // Fields that take several answers leave their input empty for the next.
+    if ((await select.inputValue()) === "") {
+      choices.push(await options.nth(1).innerText());
+      await options.nth(1).click();
+      multiSelects++;
+    }
     await page.keyboard.press("Escape");
   }
 
   const ticks = await tickEveryBox(form);
 
   // Guards against these loops silently finding nothing to fill in.
-  for (const count of [numbers.length, texts.length, choices.length, ticks]) {
+  for (const count of [numbers.length, texts.length, choices.length, multiSelects, ticks]) {
     expect(count).toBeGreaterThan(0);
   }
   return { numbers, texts, choices, ticks };
