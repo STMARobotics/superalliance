@@ -6,7 +6,7 @@ import {
 } from "react-router-dom";
 import { lazy, Suspense } from "react";
 import Header from "./components/header";
-import { Show, useUser } from "@clerk/react";
+import { SignedIn, SignedOut, useIdentity } from "@/lib/identity";
 import { useSuperAlliance } from "./contexts/SuperAllianceProvider";
 import { LoadingOverlay } from "@mantine/core";
 
@@ -27,8 +27,8 @@ const DataTeamProjections = lazy(() => import("./pages/data/projections/ViewTeam
 const DataMiddlePath = lazy(() => import("./pages/data/middle/ViewMiddlePath"));
 
 function AdminRoute({ children }: { children: React.ReactNode }) {
-  const { user } = useUser();
-  if (user?.publicMetadata.role !== "admin") {
+  const { scout } = useIdentity();
+  if (!scout?.isAdmin) {
     return <Navigate to="/" />;
   }
   return <>{children}</>;
@@ -62,12 +62,12 @@ function AppRouter() {
           path="/new/stand"
           element={
             <>
-              <Show when="signed-in">
+              <SignedIn>
                 <StandForm />
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </>
           }
         />
@@ -75,12 +75,12 @@ function AppRouter() {
           path="/new/comments"
           element={
             <>
-              <Show when="signed-in">
+              <SignedIn>
                 <CommentsForm />
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </>
           }
         />
@@ -88,12 +88,12 @@ function AppRouter() {
           path="/new/pit"
           element={
             <>
-              <Show when="signed-in">
+              <SignedIn>
                 <PitForm />
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </>
           }
         />
@@ -102,14 +102,14 @@ function AppRouter() {
           path="/data/form/stand/:formId"
           element={
             <div className="h-[calc(100vh-3.6rem)] w-full">
-              <Show when="signed-in">
+              <SignedIn>
                 <AdminRoute>
                   <DataStandForm />
                 </AdminRoute>
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </div>
           }
         />
@@ -117,14 +117,14 @@ function AppRouter() {
           path="/data"
           element={
             <div className="h-[calc(100vh-3.6rem)] w-full">
-              <Show when="signed-in">
+              <SignedIn>
                 <AdminRoute>
                   <Navigate to="/data/forms" />
                 </AdminRoute>
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </div>
           }
         />
@@ -132,7 +132,7 @@ function AppRouter() {
           path="/data/forms"
           element={
             <div className="h-[calc(100vh-3.6rem)] w-full">
-              <Show when="signed-in">
+              <SignedIn>
                 <AdminRoute>
                   {loading ? (
                     <div>
@@ -149,10 +149,10 @@ function AppRouter() {
                     </>
                   )}
                 </AdminRoute>
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </div>
           }
         />
@@ -160,7 +160,7 @@ function AppRouter() {
           path="/data/teams"
           element={
             <div className="h-[calc(100vh-3.6rem)] w-full">
-              <Show when="signed-in">
+              <SignedIn>
                 <AdminRoute>
                   {loading ? (
                     <div>
@@ -177,10 +177,10 @@ function AppRouter() {
                     </>
                   )}
                 </AdminRoute>
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </div>
           }
         />
@@ -188,7 +188,7 @@ function AppRouter() {
           path="/data/sorting"
           element={
             <div className="h-[calc(100vh-3.6rem)] w-full">
-              <Show when="signed-in">
+              <SignedIn>
                 <AdminRoute>
                   {loading ? (
                     <div>
@@ -205,10 +205,10 @@ function AppRouter() {
                     </>
                   )}
                 </AdminRoute>
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </div>
           }
         />
@@ -216,7 +216,7 @@ function AppRouter() {
           path="/data/team/projections"
           element={
             <div className="h-[calc(100vh-3.6rem)] w-full">
-              <Show when="signed-in">
+              <SignedIn>
                 <AdminRoute>
                   {loading ? (
                     <div>
@@ -233,10 +233,10 @@ function AppRouter() {
                     </>
                   )}
                 </AdminRoute>
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </div>
           }
         />
@@ -244,14 +244,14 @@ function AppRouter() {
           path="/data/team/middlepath"
           element={
             <div className="h-[calc(100vh-3.6rem)] w-full">
-              <Show when="signed-in">
+              <SignedIn>
                 <AdminRoute>
                   <DataMiddlePath />
                 </AdminRoute>
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </div>
           }
         />
@@ -260,14 +260,14 @@ function AppRouter() {
           path="/analysis"
           element={
             <div className="h-[calc(100vh-3.6rem)] w-full">
-              <Show when="signed-in">
+              <SignedIn>
                 <AdminRoute>
                   <Navigate to="/analysis/selection" />
                 </AdminRoute>
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </div>
           }
         />
@@ -275,7 +275,7 @@ function AppRouter() {
           path="/analysis/selection"
           element={
             <div className="h-[calc(100vh-3.6rem)] w-full relative">
-              <Show when="signed-in">
+              <SignedIn>
                 <AdminRoute>
                   {loading ? (
                     <div>
@@ -292,10 +292,10 @@ function AppRouter() {
                     </>
                   )}
                 </AdminRoute>
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </div>
           }
         />
@@ -304,14 +304,14 @@ function AppRouter() {
           path="/admin"
           element={
             <div className="h-[calc(100vh-3.6rem)] w-full">
-              <Show when="signed-in">
+              <SignedIn>
                 <AdminRoute>
                   <Navigate to="/admin/settings" />
                 </AdminRoute>
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </div>
           }
         />
@@ -319,14 +319,14 @@ function AppRouter() {
           path="/admin/settings"
           element={
             <div className="h-[calc(100vh-3.6rem)] w-full">
-              <Show when="signed-in">
+              <SignedIn>
                 <AdminRoute>
                   <AdministrationSettings />
                 </AdminRoute>
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </div>
           }
         />
@@ -334,14 +334,14 @@ function AppRouter() {
           path="/admin/ai-scouting"
           element={
             <div className="h-[calc(100vh-3.6rem)] w-full">
-              <Show when="signed-in">
+              <SignedIn>
                 <AdminRoute>
                   <AIScouting />
                 </AdminRoute>
-              </Show>
-              <Show when="signed-out">
+              </SignedIn>
+              <SignedOut>
                 <Navigate to="/login" />
-              </Show>
+              </SignedOut>
             </div>
           }
         />

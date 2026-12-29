@@ -55,6 +55,12 @@ jobs:
       - name: Test API
         run: npm run test -w api
 
+      - name: Install test browser
+        run: npx playwright install --with-deps chromium
+
+      - name: Test frontend
+        run: npm run test -w app
+
       - name: Build frontend
         run: npm run build -w app
         

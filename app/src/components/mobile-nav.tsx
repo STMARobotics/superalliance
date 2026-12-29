@@ -9,13 +9,18 @@ import { Icons } from "@/components/icons";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
-import { Show, UserButton, useUser } from "@clerk/react";
+import {
+  AccountButton,
+  SignedIn,
+  SignedOut,
+  useIdentity,
+} from "@/lib/identity";
 import { LoginButton } from "./login-button";
 import { Sparkles } from "lucide-react";
 
 export function MobileNav() {
   const [open, setOpen] = React.useState(false);
-  const { user } = useUser();
+  const { scout } = useIdentity();
 
   return (
     <div className="flex gap-3 flex-row">
@@ -77,7 +82,7 @@ export function MobileNav() {
               <MobileLink href={"/new/pit"} onOpenChange={setOpen}>
                 Pit Form
               </MobileLink>
-              {user?.publicMetadata.role == "admin" && (
+              {scout?.isAdmin && (
                 <>
                 <MobileLink href={"/data"} onOpenChange={setOpen}>
                   Data
@@ -100,14 +105,14 @@ export function MobileNav() {
           </ScrollArea>
         </SheetContent>
       </Sheet>
-      <Show when="signed-in">
+      <SignedIn>
         <div className="px-0 py-0 pt-0.5">
-          <UserButton />
+          <AccountButton />
         </div>
-      </Show>
-      <Show when="signed-out">
+      </SignedIn>
+      <SignedOut>
         <LoginButton />
-      </Show>
+      </SignedOut>
     </div>
   );
 }
