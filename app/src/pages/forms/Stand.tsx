@@ -13,7 +13,7 @@ import {
   RadioGroup
 } from "@mantine/core";
 import { useForm, isNotEmpty } from "@mantine/form";
-import { useUser } from "@clerk/react";
+import { useIdentity } from "@/lib/identity";
 import { IconArrowUp } from "@tabler/icons-react";
 import { useWindowScroll } from "@mantine/hooks";
 import { toast } from "sonner";
@@ -61,7 +61,7 @@ interface StandFormValues {
 
 export default function StandFormChad() {
   const [scroll, scrollTo] = useWindowScroll();
-  const { user } = useUser();
+  const { scout } = useIdentity();
   const navigate = useNavigate();
   const { events, appSettings } = useSuperAlliance();
   const [eventData, setEventData] = useState([]);
@@ -152,7 +152,7 @@ export default function StandFormChad() {
   const submitForm = async (values: any) => {
     setSubmitPress(true);
     const struct = {
-      usersName: user?.fullName,
+      usersName: scout?.fullName,
       ...values,
     };
     await api
@@ -234,7 +234,7 @@ export default function StandFormChad() {
 
         <TextInput
           label="User's Name"
-          value={user?.fullName ? user?.fullName : ""}
+          value={scout?.fullName ? scout?.fullName : ""}
           onChange={() => null}
           className="pb-4"
         />

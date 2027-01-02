@@ -1,5 +1,5 @@
 import { useSuperAlliance } from "@/contexts/SuperAllianceProvider";
-import { useUser } from "@clerk/react";
+import { useIdentity } from "@/lib/identity";
 import {
   Affix,
   Button,
@@ -25,7 +25,7 @@ interface CommentsFormValues {
 
 export default function CommentsForm() {
   const [scroll, scrollTo] = useWindowScroll();
-  const { user } = useUser();
+  const { scout } = useIdentity();
   const navigate = useNavigate();
   const { events, appSettings, eventTeams } = useSuperAlliance();
   const [ eventData, setEventData] = useState([]);
@@ -76,7 +76,7 @@ export default function CommentsForm() {
 
   const submitForm = async (values: any) => {
     const struct = {
-      usersName: user?.fullName,
+      usersName: scout?.fullName,
       ...values,
     };
     await api
@@ -121,7 +121,7 @@ export default function CommentsForm() {
 
         <TextInput
           label="User's Name"
-          value={user?.fullName ? user?.fullName : ""}
+          value={scout?.fullName ? scout?.fullName : ""}
           onChange={() => null}
           className="pb-4"
         />

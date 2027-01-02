@@ -46,6 +46,22 @@ The SuperAlliance is a cloud-based application deployed to AWS that is made up o
 
     💡 TIP: In VS Code, you can use the [JavaScript Debug Terminal](https://code.visualstudio.com/docs/nodejs/nodejs-debugging) to run the API so you can set breakpoints and debug. 
 
+## Tests
+
+```bash
+npx playwright install chromium   # once, and after Playwright is upgraded
+npm test                          # API and browser tests
+npm run test -w app               # browser tests only
+npm run test -w api               # API tests only
+```
+
+The browser tests in `app/tests` run the real app against a faked API
+(`fake-api.ts`), with the identity module `app/src/lib/identity.tsx` replaced by
+`fake-identity.tsx`. They need no Clerk key, API or database.
+
+API tests that save data start a temporary MongoDB on your machine, which is
+downloaded (about 85 MB) the first time. They never use `MONGODB_URI`.
+
 ## Build and Deployment
 
 | Deployment | URL | Infrastructure owner | Data |

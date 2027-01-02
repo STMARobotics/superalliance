@@ -1,4 +1,4 @@
-import { useUser } from "@clerk/react";
+import { useIdentity } from "@/lib/identity";
 import {
   Affix,
   Button,
@@ -26,7 +26,7 @@ import { appConfig } from "@/config/app";
 
 export default function PitForm() {
   const [scroll, scrollTo] = useWindowScroll();
-  const { user } = useUser();
+  const { scout } = useIdentity();
   const navigate = useNavigate();
 
   const [file, setFile] = useState<File | null>(null);
@@ -125,7 +125,7 @@ export default function PitForm() {
       });
 
       const struct = {
-        usersName: user?.fullName,
+        usersName: scout?.fullName,
         robotImage: `${s3Data.fileUrl}`,
         ...values,
       };
@@ -167,7 +167,7 @@ export default function PitForm() {
 
         <TextInput
           label="User's Name"
-          value={user?.fullName ? user?.fullName : ""}
+          value={scout?.fullName ? scout?.fullName : ""}
           onChange={() => null}
           className="pb-4"
         />

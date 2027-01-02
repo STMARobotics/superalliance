@@ -6,13 +6,12 @@ import { useLocation } from "react-router-dom";
 import { siteConfig } from "@/config/site";
 import { cn } from "@/lib/utils";
 import { Icons } from "@/components/icons";
-import { useAuth, useUser } from "@clerk/react";
+import { useIdentity } from "@/lib/identity";
 import { Sparkles } from "lucide-react";
 
 export function MainNav() {
   const pathname = useLocation().pathname;
-  const { userId } = useAuth();
-  const { user } = useUser();
+  const { scout, isSignedIn } = useIdentity();
 
   return (
     <div className="mr-4 hidden md:flex">
@@ -22,7 +21,7 @@ export function MainNav() {
           {siteConfig.name}
         </span>
       </Link>
-      {userId && (
+      {isSignedIn && (
         <nav className="flex items-center gap-6 text-sm">
           <Link
             to="/new/stand"
@@ -57,7 +56,7 @@ export function MainNav() {
           >
             Pit Form
           </Link>
-          {user?.publicMetadata.role == "admin" && (<>
+          {scout?.isAdmin && (<>
             <Link
               to="/data"
               className={cn(

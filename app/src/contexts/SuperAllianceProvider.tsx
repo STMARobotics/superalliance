@@ -3,7 +3,7 @@
 import { useSuperAllianceApi } from "@/lib/superallianceapi";
 import { createContext, useContext, useEffect, useState } from "react";
 import { appConfig } from "@/config/app";
-import { useUser } from "@clerk/react";
+import { useIdentity } from "@/lib/identity";
 
 type SuperAllianceContextProps = {
   events?: any;
@@ -35,7 +35,20 @@ export function SuperAllianceProvider(props: any) {
   const [selectedEvent, setSelectedEvent] = useState<any>("none");
   const [loading, setLoading] = useState<boolean>(true);
   const { getForms, getTeams, getEvents, getEventAggregation, getAppSettings } = useSuperAllianceApi();
-  const { user } = useUser();
+  const { scout } = useIdentity();
+
+  const loadEventData = async () => {
+    if (!selectedEvent || selectedEvent === "none") return;
+    const eventTeams = await getTeams(appConfig.year, selectedEvent);
+    setEventTeams(eventTeams.sort((a: any, b: any) => parseInt(a.teamNumber) - parseInt(b.teamNumber)));
+    if (scout?.isAdmin) {
+      const eventForms = await getForms(selectedEvent);
+      setEventForms(eventForms);
+      const eventAggregation = await getEventAggregation(selectedEvent);
+      setEventAggregation(eventAggregation);
+    }
+    setLoading(false);
+  };
 
   const refreshSA = {
     all: () => {
@@ -55,24 +68,7 @@ export function SuperAllianceProvider(props: any) {
       })();
     },
     eventData: () => {
-      (async function () {
-        if (selectedEvent && selectedEvent !== "none") {
-          const eventTeams = await getTeams(appConfig.year, selectedEvent);
-          setEventTeams(
-            eventTeams.filter((team: any) =>
-              team.teamEvent.includes(selectedEvent)
-            ).sort .sort((a: any, b: any) => parseInt(a.teamNumber) - parseInt(b.teamNumber))
-          );
-          if (user?.publicMetadata.role === "admin") {
-            const eventForms = await getForms(selectedEvent);
-            setEventForms(
-              eventForms.filter((form: any) => form.event === selectedEvent)
-            );
-            const eventAggregation = await getEventAggregation(selectedEvent);
-            setEventAggregation(eventAggregation);
-          }
-        }
-      })();
+      loadEventData();
     },
   };
 
@@ -100,19 +96,7 @@ export function SuperAllianceProvider(props: any) {
   }, []);
 
   useEffect(() => {
-    (async function () {
-      if (selectedEvent && selectedEvent !== "none") {
-        const eventTeams = await getTeams(appConfig.year, selectedEvent);
-        setEventTeams(eventTeams.sort((a: any, b: any) => parseInt(a.teamNumber) - parseInt(b.teamNumber)));
-        if (user?.publicMetadata.role === "admin") {
-          const eventForms = await getForms(selectedEvent);
-          setEventForms(eventForms);
-          const eventAggregation = await getEventAggregation(selectedEvent);
-          setEventAggregation(eventAggregation);
-        }
-        setLoading(false);
-      }
-    })();
+    loadEventData();
   }, [selectedEvent]);
 
   return (

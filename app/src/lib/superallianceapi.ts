@@ -1,9 +1,9 @@
 import axios from "axios";
-import { useAuth } from "@clerk/react";
+import { useIdentity } from "@/lib/identity";
 import { appConfig } from "@/config/app";
 
 export function useSuperAllianceApi() {
-  const { getToken } = useAuth();
+  const { getToken } = useIdentity();
   const api = axios.create({
     baseURL: appConfig.apiUrl,
   });

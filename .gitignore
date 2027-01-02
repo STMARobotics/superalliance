@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules/
 app/dist
 app/dist-ssr
+app/dist-test
+app/test-results
 cdk/cdk.out
 *.local
 .env

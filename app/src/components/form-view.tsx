@@ -2,13 +2,13 @@ import { Checkbox, MultiSelect, TextInput, Textarea } from "@mantine/core";
 import { Badge } from "@/components/ui/badge";
 import { Separator } from "@/components/ui/separator";
 import { useSuperAlliance } from "@/contexts/SuperAllianceProvider";
-import { useUser } from "@clerk/react";
+import { useIdentity } from "@/lib/identity";
 
 const FormView = ({ formData }: { formData: any }) => {
   const { eventTeams } = useSuperAlliance();
-  const { user } = useUser();
+  const { scout } = useIdentity();
 
-  const isAdmin = user?.publicMetadata.role == "admin";
+  const isAdmin = scout?.isAdmin;
 
   const getClimbInfo = () => {
   const positions = ["center", "side"];

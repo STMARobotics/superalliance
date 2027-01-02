@@ -130,6 +130,8 @@ function Forms({
           <div className="h-[52px] flex items-center px-4 py-2 justify-between">
             <h1 className="text-xl font-bold">Forms</h1>
             <RefreshCcw
+              role="button"
+              aria-label="Refresh event data"
               className="h-5 w-5 cursor-pointer"
               onClick={() => !refreshSA?.eventData()}
             />

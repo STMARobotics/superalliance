@@ -12,7 +12,7 @@
     "dev:app": "npm run dev -w app",
     "dev:api": "npm run dev -w api",
     "build": "npm run build -w app",
-    "test": "npm run test -w api",
+    "test": "npm run test -w api && npm run test -w app",
     "lint": "npm run lint -w app",
     "cdk:build": "npm run build -w cdk",
     "cdk:test": "npm run test -w cdk",

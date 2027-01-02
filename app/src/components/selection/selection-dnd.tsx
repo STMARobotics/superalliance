@@ -31,7 +31,7 @@ import { Button } from "@/components/ui/button";
 import { Scale, Download, CloudDownload, CloudUpload } from "lucide-react";
 import { useSuperAllianceApi } from "@/lib/superallianceapi";
 import { useSuperAlliance } from "@/contexts/SuperAllianceProvider.tsx";
-import { useUser } from "@clerk/react";
+import { useIdentity } from "@/lib/identity";
 import { toast } from "sonner";
 import { useMediaQuery } from "@mantine/hooks";
 import { em } from "@mantine/core";
@@ -87,7 +87,7 @@ const SelectionDND = ({
   setRightTeam: Dispatch<SetStateAction<UniqueIdentifier | null | undefined>>;
 }) => {
 
-  const { user } = useUser();
+  const { scout } = useIdentity();
   const { selectedEvent } = useSuperAlliance();
   const { getTeamSelection, saveTeamSelection, exportTeamSelection } = useSuperAllianceApi();
 
@@ -287,7 +287,7 @@ const SelectionDND = ({
   return (
     <div className="flex flex-col w-full">
       <div className="w-full flex flex-row items-center justify-center pb-4 gap-2">
-        {user?.publicMetadata.role == "admin"  && (
+        {scout?.isAdmin  && (
           <>
             <Button onClick={getApiSelection}>
               <CloudDownload className={`h-4 w-4 ${isMobile ? "" : "mr-2"}`} />{" "}
