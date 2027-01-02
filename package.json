@@ -21,7 +21,7 @@
     "cdk:deploy": "npm run deploy -w cdk"
   },
   "devDependencies": {
-    "concurrently": "^10.0.7"
+    "concurrently": "^10.1.0"
   },
   "repository": {
     "type": "git",
