@@ -5,7 +5,7 @@ const formRouter = Router();
 const StandFormSchema = require("../models/StandFormSchema");
 const mongoose = require("mongoose");
 const { requireAuth, requireAdmin } = require("../middleware/auth");
-const { formIdSchema, eventCodeSchema } = require("../validation/paramValidators");
+const { formIdSchema, eventCodeSchema, standFormSubmitSchema } = require("../validation/paramValidators");
 
 formRouter.get("/api/form/stand/:formId", requireAuth, async (req, res) => {
   const validated = formIdSchema.safeParse(req.params.formId);
@@ -60,10 +60,26 @@ formRouter.get("/api/forms/stand/:eventCode", requireAuth, async (req, res) => {
   return res.send(forms);
 });
 
+const DUPLICATE_KEY = 11000;
+
+const isAlreadySaved = (err) =>
+  err.code === DUPLICATE_KEY && err.keyPattern?._id === 1;
+
 formRouter.post("/api/form/stand/submit", requireAuth, async (req, res) => {
-  const data = req.body;
-  const sendForm = await new StandFormSchema({
-    _id: new mongoose.Types.ObjectId(),
+  const validated = standFormSubmitSchema.safeParse(req.body);
+  if (!validated.success) {
+    return res.status(400).json({
+      error: "Invalid Stand Form",
+      details: validated.error.issues.map((e) => e.message)
+    });
+  }
+
+  const data = validated.data;
+  const form = new StandFormSchema({
+    // The device's ID is used as the _id, so MongoDB itself refuses a second
+    // copy, even when retries arrive at the same moment.
+    _id: data.id ?? new mongoose.Types.ObjectId(),
+    filledInAt: data.filledInAt,
     autoClimb: data.autoClimb,
     win: data.win,
     event: data.event,
@@ -90,17 +106,28 @@ formRouter.post("/api/form/stand/submit", requireAuth, async (req, res) => {
     moveWhileShoot: data.moveWhileShoot,
     bump: data.bump,
     trench: data.trench,
-  centerClimbLevelOne: data.centerClimbLevelOne,
-  sideClimbLevelOne: data.sideClimbLevelOne,
-  centerClimbLevelTwo: data.centerClimbLevelTwo,
-  sideClimbLevelTwo: data.sideClimbLevelTwo,
-  centerClimbLevelThree: data.centerClimbLevelThree,
-  sideClimbLevelThree: data.sideClimbLevelThree,
+    centerClimbLevelOne: data.centerClimbLevelOne,
+    sideClimbLevelOne: data.sideClimbLevelOne,
+    centerClimbLevelTwo: data.centerClimbLevelTwo,
+    sideClimbLevelTwo: data.sideClimbLevelTwo,
+    centerClimbLevelThree: data.centerClimbLevelThree,
+    sideClimbLevelThree: data.sideClimbLevelThree,
   });
 
-  await sendForm.save().catch((err) => {
-    return res.status(500).send(err);
-  });
+  try {
+    await form.save();
+  } catch (err) {
+    if (err instanceof mongoose.Error.ValidationError) {
+      return res.status(400).json({
+        error: "Invalid Stand Form",
+        details: Object.values(err.errors).map((e) => e.message)
+      });
+    }
+    if (!isAlreadySaved(err)) {
+      console.error("Stand Form could not be saved:", err);
+      return res.status(500).json({ error: "The form could not be saved" });
+    }
+  }
 
   return res.send("Submitted Form!");
 });

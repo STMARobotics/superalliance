@@ -56,6 +56,18 @@ const commentSubmitSchema = z
   })
   .catchall(z.unknown());
 
+// Both are optional because older versions of the app don't send them.
+// The id is an ObjectId created on the device. Forms are listed in _id order, so
+// it should begin with the time it was created, as ObjectIds normally do.
+const standFormSubmitSchema = z
+  .object({
+    id: formIdSchema.optional(),
+    filledInAt: z.iso
+      .datetime({ offset: true, message: 'filledInAt must be an ISO 8601 date and time' })
+      .optional(),
+  })
+  .catchall(z.unknown());
+
 const pitImageUploadSchema = z
   .object({
     year: yearSchema,
@@ -74,5 +86,6 @@ module.exports = {
   formIdSchema,
   ACCEPTED_IMAGE_TYPES,
   commentSubmitSchema,
+  standFormSubmitSchema,
   pitImageUploadSchema,
 };

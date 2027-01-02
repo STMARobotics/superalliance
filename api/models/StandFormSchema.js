@@ -4,6 +4,8 @@ const StandFormSchema = new Schema(
   {
     _id: Schema.Types.ObjectId,
     usersName: String,
+    // By the device's clock. createdAt is when the form arrived.
+    filledInAt: Date,
     event: String,
     teamNumber: Number,
     matchNumber: Number,
